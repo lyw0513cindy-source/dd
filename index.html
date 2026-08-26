@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ 1분 구구단 스피드 챌린지</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-light: #6366F1;
+            --primary-dark: #3730A3;
+            --accent: #F59E0B;
+            --success: #10B981;
+            --danger: #EF4444;
+            --bg-gradient: linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #0F172A 100%);
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-main: #F8FAFC;
+            --text-sub: #94A3B8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+            perspective: 1000px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 36px 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 30px rgba(99, 102, 241, 0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 헤더 & 타이틀 */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 9999px;
+            color: #A5B4FC;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FFFFFF 0%, #C7D2FE 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+        }
+
+        /* 설정 영역 */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .setting-btn {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            color: var(--text-sub);
+            padding: 12px 8px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .setting-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .high-score-banner {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #FCD34D;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* 버튼 */
+        .btn-start {
+            width: 100%;
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            color: white;
+            border: none;
+            padding: 18px 24px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            border-radius: 18px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.5);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(79, 70, 229, 0.7);
+        }
+
+        .btn-start:active {
+            transform: translateY(1px);
+        }
+
+        /* 게임 화면 */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #38BDF8;
+        }
+
+        .timer-box.urgent {
+            color: var(--danger);
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+
+        .score-box {
+            display: flex;
+            gap: 14px;
+        }
+
+        .score-pill {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 1px solid var(--card-border);
+        }
+        .score-pill.correct { color: var(--success); }
+        .score-pill.combo { color: var(--accent); }
+
+        /* 타이머 바 */
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #38BDF8, #818CF8);
+            border-radius: 4px;
+            transition: width 1s linear, background-color 0.3s;
+        }
+
+        .progress-bar.urgent {
+            background: var(--danger);
+        }
+
+        /* 문제 디스플레이 */
+        .question-container {
+            background: rgba(15, 23, 42, 0.5);
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-radius: 24px;
+            padding: 30px 20px;
+            margin-bottom: 24px;
+            position: relative;
+            transition: border-color 0.2s;
+        }
+
+        .question-text {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .question-text span.mul {
+            color: #A5B4FC;
+            font-size: 2.5rem;
+        }
+
+        .combo-badge {
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            background: linear-gradient(135deg, #F59E0B, #EF4444);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.4);
+            opacity: 0;
+            transform: translateY(5px);
+            transition: all 0.2s;
+        }
+
+        .combo-badge.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 입력창 */
+        .input-box {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            border: 2px solid var(--card-border);
+            border-radius: 18px;
+            padding: 16px 20px;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: white;
+            text-align: center;
+            outline: none;
+            transition: all 0.2s;
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+
+        .input-box:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.35);
+        }
+
+        .input-box.wrong-flash {
+            animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both;
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        /* 카운트다운 오버레이 */
+        .countdown-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 28px;
+            z-index: 50;
+        }
+
+        .countdown-num {
+            font-size: 6rem;
+            font-weight: 900;
+            color: var(--accent);
+            animation: countPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes countPop {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 결과 화면 */
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+
+        .rank-badge {
+            font-size: 3rem;
+            margin: 12px 0 6px;
+            filter: drop-shadow(0 0 15px rgba(245, 158, 11, 0.4));
+        }
+
+        .rank-title {
+            color: var(--accent);
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: left;
+        }
+
+        .stat-label {
+            color: var(--text-sub);
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-val {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: white;
+        }
+
+        .stat-val.highlight {
+            color: var(--success);
+        }
+
+        /* 오답 목록 */
+        .wrong-list-box {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            max-height: 120px;
+            overflow-y: auto;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        .wrong-list-title {
+            font-weight: 700;
+            color: var(--danger);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wrong-item {
+            color: var(--text-sub);
+            padding: 3px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .wrong-item span.ans {
+            color: #38BDF8;
+            font-weight: 700;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: var(--text-sub);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+        .sound-toggle:hover { background: rgba(255, 255, 255, 0.15); color: white; }
+
+        .hidden { display: none !important; }
+
+        .tip-text {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            margin-top: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 메인 카드 -->
+        <div class="card" id="mainCard">
+            <!-- 사운드 토글 -->
+            <button class="sound-toggle" id="soundBtn" title="효과음 켜기/끄기">🔊</button>
+
+            <!-- 1. 시작 화면 -->
+            <div id="startScreen">
+                <div class="badge">⚡ 1-MINUTE CHALLENGE</div>
+                <h1>1분 구구셈 챌린지</h1>
+                <p class="subtitle">1분 동안 정확하고 빠르게 구구단을 몇 문제 풀 수 있을까요?</p>
+
+                <div class="high-score-banner" id="bestBanner">
+                    👑 최고 기록: <span id="bestScoreText">0개</span>
+                </div>
+
+                <div style="text-align: left; margin-bottom: 8px; font-size: 0.85rem; font-weight: 700; color: var(--text-sub);">
+                    🎯 난이도(출제 범위) 선택
+                </div>
+                <div class="settings-grid">
+                    <button class="setting-btn" data-mode="basic">기본 (2~9단)</button>
+                    <button class="setting-btn active" data-mode="random">랜덤 (2~9단)</button>
+                    <button class="setting-btn" data-mode="master">마스터 (2~19단)</button>
+                </div>
+
+                <button class="btn-start" id="startBtn">
+                    <span>🚀 1분 챌린지 시작하기</span>
+                </button>
+                <div class="tip-text">💡 숫자를 입력하고 [Enter]를 누르거나 바로 정답을 입력하세요!</div>
+            </div>
+
+            <!-- 카운트다운 화면 (3, 2, 1) -->
+            <div id="countdownScreen" class="countdown-overlay hidden">
+                <div class="countdown-num" id="countdownVal">3</div>
+                <div style="color: var(--text-sub); margin-top: 10px; font-weight: 600;">준비하세요!</div>
+            </div>
+
+            <!-- 2. 게임 화면 -->
+            <div id="gameScreen" class="hidden">
+                <div class="game-header">
+                    <div class="timer-box" id="timerBox">
+                        ⏱️ <span id="timeLeft">60</span>s
+                    </div>
+                    <div class="score-box">
+                        <div class="score-pill combo" id="comboPill">🔥 0 콤보</div>
+                        <div class="score-pill correct" id="scorePill">✨ 0개</div>
+                    </div>
+                </div>
+
+                <!-- 타이머 진행 바 -->
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+
+                <!-- 구구단 문제 영역 -->
+                <div class="question-container" id="questionCard">
+                    <div class="combo-badge" id="comboBadge">COMBO x2!</div>
+                    <div class="question-text" id="questionDisplay">
+                        <span id="num1">7</span>
+                        <span class="mul">×</span>
+                        <span id="num2">8</span>
+                        <span class="mul">=</span>
+                        <span style="color: var(--accent);">?</span>
+                    </div>
+                </div>
+
+                <!-- 입력창 -->
+                <input type="tel" class="input-box" id="answerInput" placeholder="정답 입력" autocomplete="off" autofocus>
+                <div class="tip-text">키보드 숫자 입력 후 바로 정답 처리됩니다.</div>
+            </div>
+
+            <!-- 3. 결과 화면 -->
+            <div id="resultScreen" class="hidden">
+                <div class="result-title">🎉 챌린지 종료!</div>
+                <div class="rank-badge" id="rankBadge">🏆</div>
+                <div class="rank-title" id="rankTitle">구구단 마스터</div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">✅ 맞힌 개수</div>
+                        <div class="stat-val highlight" id="resCorrect">0개</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">⚡ 1분당 속도 (PPM)</div>
+                        <div class="stat-val" id="resPpm">0 개/분</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">🎯 정답률</div>
+                        <div class="stat-val" id="resAccuracy">100%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">🔥 최대 콤보</div>
+                        <div class="stat-val" id="resMaxCombo">0회</div>
+                    </div>
+                </div>
+
+                <!-- 오답 목록 (있을 때만) -->
+                <div class="wrong-list-box hidden" id="wrongListBox">
+                    <div class="wrong-list-title">❌ 오답 다시보기</div>
+                    <div id="wrongItemsContainer"></div>
+                </div>
+
+                <button class="btn-start" id="retryBtn">
+                    <span>🔄 다시 도전하기</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Web Audio API 기반 효과음 생성기
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+            }
+            playBeep(freq, type, duration, startVol = 0.2) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(startVol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch(e) {}
+            }
+            correct() {
+                if (!this.enabled) return;
+                this.playBeep(587.33, 'sine', 0.12, 0.25);
+                setTimeout(() => this.playBeep(880, 'sine', 0.18, 0.25), 80);
+            }
+            wrong() {
+                if (!this.enabled) return;
+                this.playBeep(180, 'sawtooth', 0.25, 0.2);
+            }
+            countdown() {
+                if (!this.enabled) return;
+                this.playBeep(440, 'sine', 0.08, 0.2);
+            }
+            start() {
+                if (!this.enabled) return;
+                this.playBeep(880, 'triangle', 0.3, 0.3);
+            }
+            finish() {
+                if (!this.enabled) return;
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                    setTimeout(() => this.playBeep(f, 'sine', 0.25, 0.2), i * 100);
+                });
+            }
+        }
+
+        const sound = new SoundFX();
+
+        // 게임 상태 관리
+        const GAME_DURATION = 60;
+        let mode = 'random';
+        let timer = null;
+        let timeLeft = GAME_DURATION;
+        let isPlaying = false;
+        
+        let currentN1 = 0;
+        let currentN2 = 0;
+        let currentAnswer = 0;
+
+        let score = 0;
+        let totalAttempts = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let wrongList = [];
+
+        // DOM 요소
+        const startScreen = document.getElementById('startScreen');
+        const countdownScreen = document.getElementById('countdownScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultScreen = document.getElementById('resultScreen');
+
+        const startBtn = document.getElementById('startBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const soundBtn = document.getElementById('soundBtn');
+        const countdownVal = document.getElementById('countdownVal');
+
+        const timeLeftEl = document.getElementById('timeLeft');
+        const timerBox = document.getElementById('timerBox');
+        const progressBar = document.getElementById('progressBar');
+        const scorePill = document.getElementById('scorePill');
+        const comboPill = document.getElementById('comboPill');
+        const comboBadge = document.getElementById('comboBadge');
+
+        const num1El = document.getElementById('num1');
+        const num2El = document.getElementById('num2');
+        const answerInput = document.getElementById('answerInput');
+
+        const bestScoreText = document.getElementById('bestScoreText');
+        const resCorrect = document.getElementById('resCorrect');
+        const resPpm = document.getElementById('resPpm');
+        const resAccuracy = document.getElementById('resAccuracy');
+        const resMaxCombo = document.getElementById('resMaxCombo');
+        const rankBadge = document.getElementById('rankBadge');
+        const rankTitle = document.getElementById('rankTitle');
+        const wrongListBox = document.getElementById('wrongListBox');
+        const wrongItemsContainer = document.getElementById('wrongItemsContainer');
+
+        // 모드 선택
+        document.querySelectorAll('.setting-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.setting-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                mode = btn.dataset.mode;
+                updateBestScoreDisplay();
+            });
+        });
+
+        // 최고 기록 관리
+        function getBestScore() {
+            return parseInt(localStorage.getItem(`gugudan_best_${mode}`) || '0', 10);
+        }
+        function saveBestScore(newScore) {
+            const current = getBestScore();
+            if (newScore > current) {
+                localStorage.setItem(`gugudan_best_${mode}`, newScore);
+                return true;
+            }
+            return false;
+        }
+        function updateBestScoreDisplay() {
+            const best = getBestScore();
+            bestScoreText.innerText = `${best}개`;
+        }
+        updateBestScoreDisplay();
+
+        // 사운드 토글
+        soundBtn.addEventListener('click', () => {
+            sound.enabled = !sound.enabled;
+            soundBtn.innerText = sound.enabled ? '🔊' : '🔇';
+            if (sound.enabled) sound.init();
+        });
+
+        // 시작 버튼 이벤트
+        startBtn.addEventListener('click', () => {
+            sound.init();
+            startCountdown();
+        });
+        retryBtn.addEventListener('click', () => {
+            resultScreen.classList.add('hidden');
+            startCountdown();
+        });
+
+        // 3초 카운트다운
+        function startCountdown() {
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            countdownScreen.classList.remove('hidden');
+
+            let count = 3;
+            countdownVal.innerText = count;
+            sound.countdown();
+
+            const cdTimer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownVal.innerText = count;
+                    sound.countdown();
+                } else {
+                    clearInterval(cdTimer);
+                    countdownScreen.classList.add('hidden');
+                    sound.start();
+                    initGame();
+                }
+            }, 1000);
+        }
+
+        // 게임 초기화 및 시작
+        function initGame() {
+            isPlaying = true;
+            score = 0;
+            totalAttempts = 0;
+            combo = 0;
+            maxCombo = 0;
+            wrongList = [];
+            timeLeft = GAME_DURATION;
+
+            gameScreen.classList.remove('hidden');
+            updateStatsUI();
+
+            progressBar.style.width = '100%';
+            progressBar.classList.remove('urgent');
+            timerBox.classList.remove('urgent');
+            timeLeftEl.innerText = timeLeft;
+
+            nextQuestion();
+            answerInput.value = '';
+            answerInput.focus();
+
+            // 타이머 인터벌
+            if (timer) clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                timeLeftEl.innerText = timeLeft;
+                progressBar.style.width = `${(timeLeft / GAME_DURATION) * 100}%`;
+
+                if (timeLeft <= 10) {
+                    progressBar.classList.add('urgent');
+                    timerBox.classList.add('urgent');
+                    if (timeLeft <= 5) sound.playBeep(300, 'sine', 0.05, 0.1);
+                }
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // 새 문제 생성
+        function nextQuestion() {
+            let n1, n2;
+            if (mode === 'basic') {
+                n1 = Math.floor(Math.random() * 8) + 2; // 2 ~ 9
+                n2 = Math.floor(Math.random() * 9) + 1; // 1 ~ 9
+            } else if (mode === 'random') {
+                n1 = Math.floor(Math.random() * 8) + 2; // 2 ~ 9
+                n2 = Math.floor(Math.random() * 8) + 2; // 2 ~ 9
+            } else { // master (19단)
+                n1 = Math.floor(Math.random() * 18) + 2; // 2 ~ 19
+                n2 = Math.floor(Math.random() * 18) + 2; // 2 ~ 19
+            }
+
+            if (n1 === currentN1 && n2 === currentN2) {
+                return nextQuestion();
+            }
+
+            currentN1 = n1;
+            currentN2 = n2;
+            currentAnswer = n1 * n2;
+
+            num1El.innerText = currentN1;
+            num2El.innerText = currentN2;
+        }
+
+        // 입력 처리
+        answerInput.addEventListener('input', () => {
+            if (!isPlaying) return;
+            const val = answerInput.value.trim();
+            if (val === '') return;
+
+            const userNum = parseInt(val, 10);
+            const ansLength = currentAnswer.toString().length;
+
+            if (userNum === currentAnswer) {
+                handleCorrect();
+            } else if (val.length >= ansLength && !currentAnswer.toString().startsWith(val)) {
+                handleWrong(userNum);
+            }
+        });
+
+        // 엔터키 입력 처리
+        answerInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                if (!isPlaying) return;
+                const val = answerInput.value.trim();
+                if (val === '') return;
+                const userNum = parseInt(val, 10);
+                if (userNum === currentAnswer) {
+                    handleCorrect();
+                } else {
+                    handleWrong(userNum);
+                }
+            }
+        });
+
+        function handleCorrect() {
+            sound.correct();
+            score++;
+            totalAttempts++;
+            combo++;
+            if (combo > maxCombo) maxCombo = combo;
+
+            if (combo >= 3) {
+                comboBadge.innerText = `🔥 ${combo} 콤보!`;
+                comboBadge.classList.add('show');
+            }
+
+            updateStatsUI();
+            answerInput.value = '';
+            nextQuestion();
+        }
+
+        function handleWrong(wrongVal) {
+            sound.wrong();
+            totalAttempts++;
+            combo = 0;
+            comboBadge.classList.remove('show');
+
+            wrongList.push({
+                n1: currentN1,
+                n2: currentN2,
+                ans: currentAnswer,
+                input: isNaN(wrongVal) ? '미입력' : wrongVal
+            });
+
+            answerInput.classList.add('wrong-flash');
+            setTimeout(() => answerInput.classList.remove('wrong-flash'), 300);
+
+            updateStatsUI();
+            answerInput.value = '';
+            nextQuestion();
+        }
+
+        function updateStatsUI() {
+            scorePill.innerText = `✨ ${score}개`;
+            comboPill.innerText = `🔥 ${combo} 콤보`;
+        }
+
+        // 게임 종료 및 결과
+        function endGame() {
+            isPlaying = false;
+            clearInterval(timer);
+            sound.finish();
+
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const isNewBest = saveBestScore(score);
+            updateBestScoreDisplay();
+
+            const accuracy = totalAttempts === 0 ? 100 : Math.round((score / totalAttempts) * 100);
+            const ppm = score;
+
+            resCorrect.innerText = `${score}개 ${isNewBest ? '👑 (신기록!)' : ''}`;
+            resPpm.innerText = `${ppm} 개/분`;
+            resAccuracy.innerText = `${accuracy}% (${score}/${totalAttempts})`;
+            resMaxCombo.innerText = `${maxCombo}회`;
+
+            let rankInfo = { badge: '🌱', title: '구구단 새싹' };
+            if (score >= 45) {
+                rankInfo = { badge: '⚡', title: '빛의 속도! 암산의 신' };
+            } else if (score >= 35) {
+                rankInfo = { badge: '👑', title: '구구단 대마왕' };
+            } else if (score >= 25) {
+                rankInfo = { badge: '🏆', title: '구구단 마스터' };
+            } else if (score >= 18) {
+                rankInfo = { badge: '🥈', title: '숙련된 계산러' };
+            } else if (score >= 10) {
+                rankInfo = { badge: '🥉', title: '구구단 도전자' };
+            }
+
+            rankBadge.innerText = rankInfo.badge;
+            rankTitle.innerText = rankInfo.title;
+
+            if (wrongList.length > 0) {
+                wrongListBox.classList.remove('hidden');
+                wrongItemsContainer.innerHTML = wrongList.map(item => `
+                    <div class="wrong-item">
+                        <span>❌ ${item.n1} × ${item.n2} = (입력: ${item.input})</span>
+                        <span class="ans">정답: ${item.ans}</span>
+                    </div>
+                `).join('');
+            } else {
+                wrongListBox.classList.add('hidden');
+                wrongItemsContainer.innerHTML = '';
+            }
+        }
+
+        // 클릭 시 인풋 포커스 유지
+        document.addEventListener('click', (e) => {
+            if (isPlaying && e.target !== soundBtn) {
+                answerInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
